@@ -5,6 +5,7 @@ import dotenv from "dotenv";
 import path from "path";
 import { AppDataSource } from "./config/database";
 import { Obat } from "./entities/Obat";
+import apotekRoutes from "./routes/apotekRoutes";
 
 dotenv.config();
 
@@ -14,6 +15,8 @@ const PORT = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "../public")));
+
+app.use("/api", apotekRoutes);
 
 async function seedInitialObat() {
   const obatRepo = AppDataSource.getRepository(Obat);
