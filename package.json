@@ -1,7 +1,7 @@
 {
-  "name": "backend-buku-api",
+  "name": "ujian-paw-apotek",
   "version": "1.0.0",
-  "description": "REST API Sistem Manajemen Data Buku - Node.js, Express, TypeORM, PostgreSQL",
+  "description": "Sistem Pemesanan Apotek",
   "main": "dist/server.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
