@@ -3,214 +3,278 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Apotek Sehat Sentosa - Sistem Pemesanan Obat</title>
+  <title>Apotek Candi Merdeka - Sistem Kasir &amp; Pemesanan Obat</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="navbar no-print">
-    <div class="container nav-content">
-      <div>
-        <h1>Apotek Sehat Sentosa</h1>
-        <p class="subtitle">Sistem Informasi Pemesanan Obat &amp; Kasir Apotek</p>
-      </div>
-      <nav class="nav-tabs">
-        <button class="tab-btn active" onclick="switchTab('transaksi', this)">Pemesanan Obat</button>
-        <button class="tab-btn" onclick="switchTab('obat', this)">Kelola Data Obat</button>
-        <button class="tab-btn" onclick="switchTab('riwayat', this)">Riwayat &amp; Struk</button>
-      </nav>
-    </div>
-  </header>
-
-  <main class="container no-print">
-    <div id="alert-box" class="alert hidden"></div>
-
-    <!-- TAB 1: PEMESANAN OBAT & INPUT DATA PEMESAN -->
-    <section id="tab-transaksi" class="tab-section active">
-      <div class="grid-2">
-        <!-- Kiri: Katalog Obat -->
-        <div class="card">
-          <h2>Daftar Obat Tersedia</h2>
-          <p class="hint">Masukkan jumlah beli (minimal 1, tidak melebihi stok) lalu tambahkan ke keranjang.</p>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Kode</th>
-                  <th>Nama Obat</th>
-                  <th>Kategori</th>
-                  <th>Harga</th>
-                  <th>Stok</th>
-                  <th>Jumlah</th>
-                  <th>Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="tbody-katalog-obat"></tbody>
-            </table>
-          </div>
+  <div class="app-shell">
+    <!-- SIDEBAR NAVIGASI KIRI (#232323) -->
+    <aside class="sidebar no-print">
+      <div class="brand-box">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <rect x="9" y="3" width="6" height="18" rx="1.5" fill="#A5CC4C"/>
+            <rect x="3" y="9" width="18" height="6" rx="1.5" fill="#87CBD0"/>
+          </svg>
         </div>
+        <div>
+          <span class="brand-tag">SISTEM FARMASI</span>
+          <h1>Apotek Candi Merdeka</h1>
+        </div>
+      </div>
 
-        <!-- Kanan: Data Pemesan & Keranjang -->
-        <div class="card">
-          <h2>Data Pemesan / Pasien</h2>
-          <div class="mode-switch">
-            <label>
-              <input type="radio" name="modePemesan" value="baru" checked onchange="toggleModePemesan()" />
-              Input Pemesan Baru
-            </label>
-            <label>
-              <input type="radio" name="modePemesan" value="lama" onchange="toggleModePemesan()" />
-              Pilih Pemesan Tersimpan
-            </label>
+      <nav class="side-nav">
+        <button class="tab-btn active" onclick="switchTab('transaksi', this)">
+          <span class="dot"></span>
+          <span>Transaksi Pemesanan</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('obat', this)">
+          <span class="dot"></span>
+          <span>Master Data Obat</span>
+        </button>
+        <button class="tab-btn" onclick="switchTab('riwayat', this)">
+          <span class="dot"></span>
+          <span>Riwayat &amp; Cetak Struk</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-pill">
+          <span class="pulse"></span>
+          <span>Server Kasir Aktif</span>
+        </div>
+        <p>Jl. Raya Candi Merdeka No. 17<br />Candi, Sidoarjo - Jawa Timur</p>
+      </div>
+    </aside>
+
+    <!-- AREA KONTEN UTAMA -->
+    <div class="main-area">
+      <header class="topbar no-print">
+        <div>
+          <h2>Layanan Pemesanan Obat &amp; Resep</h2>
+          <p>Apotek Candi Merdeka &bull; Integrasi Basis Data PostgreSQL &amp; JSON API</p>
+        </div>
+        <div class="palette-chip">
+          <span class="chip-aqua">POS Farmasi</span>
+          <span class="chip-lime">Online</span>
+        </div>
+      </header>
+
+      <main class="content-wrap no-print">
+        <div id="alert-box" class="alert hidden"></div>
+
+        <!-- TAB 1: PEMESANAN OBAT & INPUT DATA PEMESAN -->
+        <section id="tab-transaksi" class="tab-section active">
+          <div class="pos-layout">
+            <!-- Kiri: Katalog Obat -->
+            <div class="card card-accent-aqua">
+              <div class="card-head">
+                <div>
+                  <h3>Katalog Persediaan Obat</h3>
+                  <p class="hint">Tentukan jumlah unit (minimal 1, maksimal sesuai stok) lalu tambahkan ke daftar pesanan.</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Kode</th>
+                      <th>Nama Obat</th>
+                      <th>Kategori</th>
+                      <th>Harga</th>
+                      <th>Stok</th>
+                      <th>Qty</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-katalog-obat"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Kanan: Data Pemesan & Keranjang -->
+            <div class="card card-accent-lime">
+              <div class="card-head">
+                <div>
+                  <h3>Formulir Pemesan &amp; Keranjang</h3>
+                  <p class="hint">Isi identitas pasien baru atau pilih data pemesan yang sudah tersimpan.</p>
+                </div>
+              </div>
+
+              <div class="mode-switch">
+                <label class="radio-card">
+                  <input type="radio" name="modePemesan" value="baru" checked onchange="toggleModePemesan()" />
+                  <span>Pemesan Baru</span>
+                </label>
+                <label class="radio-card">
+                  <input type="radio" name="modePemesan" value="lama" onchange="toggleModePemesan()" />
+                  <span>Pemesan Tersimpan</span>
+                </label>
+              </div>
+
+              <div id="pilih-pemesan-wrap" class="form-group hidden">
+                <label for="select-pemesan">Pilih Data Pemesan</label>
+                <select id="select-pemesan" onchange="isiOtomatisPemesan()">
+                  <option value="">-- Pilih Pemesan Tersimpan --</option>
+                </select>
+              </div>
+
+              <form id="form-pemesanan" onsubmit="prosesPemesanan(event)">
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="nama_lengkap">Nama Lengkap *</label>
+                    <input type="text" id="nama_lengkap" placeholder="Contoh: Budi Santoso" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="no_telepon">No. Telepon *</label>
+                    <input type="text" id="no_telepon" placeholder="Contoh: 081234567890" required />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="alamat">Alamat Lengkap *</label>
+                  <textarea id="alamat" rows="2" placeholder="Masukkan alamat lengkap pemesan" required></textarea>
+                </div>
+
+                <div class="form-group">
+                  <label for="catatan_resep">Catatan Resep / Alergi (Opsional)</label>
+                  <input type="text" id="catatan_resep" placeholder="No. resep dokter atau riwayat alergi obat" />
+                </div>
+
+                <div class="cart-box">
+                  <div class="cart-title">
+                    <h4>Rincian Item Dipesan</h4>
+                  </div>
+                  <div class="table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Obat</th>
+                          <th>Harga</th>
+                          <th>Qty</th>
+                          <th>Subtotal</th>
+                          <th>Hapus</th>
+                        </tr>
+                      </thead>
+                      <tbody id="tbody-keranjang">
+                        <tr>
+                          <td colspan="5" class="text-center">Keranjang masih kosong.</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="total-bar">
+                  <span>TOTAL PEMBAYARAN</span>
+                  <strong id="label-total-bayar">Rp 0</strong>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">
+                  Proses Pemesanan &amp; Cetak Struk
+                </button>
+              </form>
+            </div>
           </div>
+        </section>
 
-          <div id="pilih-pemesan-wrap" class="form-group hidden">
-            <label for="select-pemesan">Pilih Data Pemesan</label>
-            <select id="select-pemesan" onchange="isiOtomatisPemesan()">
-              <option value="">-- Pilih Pemesan Tersimpan --</option>
-            </select>
+        <!-- TAB 2: MANAJEMEN DATA OBAT -->
+        <section id="tab-obat" class="tab-section hidden">
+          <div class="master-layout">
+            <div class="card card-accent-lime">
+              <h3>Tambah Obat Baru</h3>
+              <p class="hint">Input item obat baru ke master database apotek.</p>
+              <form id="form-tambah-obat" onsubmit="tambahObat(event)">
+                <div class="form-group">
+                  <label for="kode_obat">Kode Obat *</label>
+                  <input type="text" id="kode_obat" placeholder="Contoh: OBT-005" required />
+                </div>
+                <div class="form-group">
+                  <label for="nama_obat">Nama Obat *</label>
+                  <input type="text" id="nama_obat" placeholder="Contoh: Antasida Doen" required />
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="kategori">Kategori *</label>
+                    <select id="kategori" required>
+                      <option value="Obat Bebas">Obat Bebas</option>
+                      <option value="Obat Bebas Terbatas">Obat Bebas Terbatas</option>
+                      <option value="Obat Keras/Resep">Obat Keras/Resep</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="satuan">Satuan *</label>
+                    <select id="satuan" required>
+                      <option value="strip">strip</option>
+                      <option value="botol">botol</option>
+                      <option value="tablet">tablet</option>
+                      <option value="box">box</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="harga_satuan">Harga Satuan (Rp) *</label>
+                    <input type="number" id="harga_satuan" min="1" placeholder="10000" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="stok">Stok Awal *</label>
+                    <input type="number" id="stok" min="0" placeholder="20" required />
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Simpan Obat Baru</button>
+              </form>
+            </div>
+
+            <div class="card card-accent-aqua">
+              <h3>Daftar Master Obat</h3>
+              <p class="hint">Klik <strong>Edit Harga &amp; Stok</strong> untuk memperbarui persediaan atau harga jual obat.</p>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Kode</th>
+                      <th>Nama Obat</th>
+                      <th>Kategori</th>
+                      <th>Satuan</th>
+                      <th>Harga Satuan</th>
+                      <th>Stok</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-master-obat"></tbody>
+                </table>
+              </div>
+            </div>
           </div>
+        </section>
 
-          <form id="form-pemesanan" onsubmit="prosesPemesanan(event)">
-            <div class="form-group">
-              <label for="nama_lengkap">Nama Lengkap *</label>
-              <input type="text" id="nama_lengkap" placeholder="Contoh: Budi Santoso" required />
-            </div>
-            <div class="form-group">
-              <label for="no_telepon">No. Telepon *</label>
-              <input type="text" id="no_telepon" placeholder="Contoh: 081234567890" required />
-            </div>
-            <div class="form-group">
-              <label for="alamat">Alamat Lengkap *</label>
-              <textarea id="alamat" rows="2" placeholder="Masukkan alamat lengkap pemesan" required></textarea>
-            </div>
-            <div class="form-group">
-              <label for="catatan_resep">Catatan Resep / Alergi (Opsional)</label>
-              <input type="text" id="catatan_resep" placeholder="No. resep dokter atau riwayat alergi obat" />
-            </div>
-
-            <hr />
-            <h3>Keranjang Pemesanan</h3>
+        <!-- TAB 3: RIWAYAT TRANSAKSI -->
+        <section id="tab-riwayat" class="tab-section hidden">
+          <div class="card card-accent-aqua">
+            <h3>Riwayat Transaksi Pemesanan</h3>
+            <p class="hint">Seluruh transaksi tersimpan otomatis dan dapat dicetak ulang kapan saja.</p>
             <div class="table-wrap">
               <table>
                 <thead>
                   <tr>
-                    <th>Obat</th>
-                    <th>Harga</th>
-                    <th>Qty</th>
-                    <th>Subtotal</th>
-                    <th>Hapus</th>
+                    <th>Kode Transaksi</th>
+                    <th>Tanggal Pesan</th>
+                    <th>Nama Pemesan</th>
+                    <th>No. Telepon</th>
+                    <th>Total Bayar</th>
+                    <th>Status</th>
+                    <th>Struk</th>
                   </tr>
                 </thead>
-                <tbody id="tbody-keranjang">
-                  <tr>
-                    <td colspan="5" class="text-center">Keranjang masih kosong.</td>
-                  </tr>
-                </tbody>
+                <tbody id="tbody-riwayat"></tbody>
               </table>
             </div>
-
-            <div class="total-bar">
-              <span>Total Bayar:</span>
-              <strong id="label-total-bayar">Rp 0</strong>
-            </div>
-
-            <button type="submit" class="btn btn-primary btn-full">
-              Proses Pemesanan &amp; Cetak Struk
-            </button>
-          </form>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: MANAJEMEN DATA OBAT (TAMBAH & EDIT HARGA/STOK) -->
-    <section id="tab-obat" class="tab-section hidden">
-      <div class="grid-2-uneven">
-        <div class="card">
-          <h2>Tambah Data Obat Baru</h2>
-          <form id="form-tambah-obat" onsubmit="tambahObat(event)">
-            <div class="form-group">
-              <label for="kode_obat">Kode Obat *</label>
-              <input type="text" id="kode_obat" placeholder="Contoh: OBT-005" required />
-            </div>
-            <div class="form-group">
-              <label for="nama_obat">Nama Obat *</label>
-              <input type="text" id="nama_obat" placeholder="Contoh: Antasida Doen" required />
-            </div>
-            <div class="form-group">
-              <label for="kategori">Kategori *</label>
-              <select id="kategori" required>
-                <option value="Obat Bebas">Obat Bebas</option>
-                <option value="Obat Bebas Terbatas">Obat Bebas Terbatas</option>
-                <option value="Obat Keras/Resep">Obat Keras/Resep</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="satuan">Satuan *</label>
-              <select id="satuan" required>
-                <option value="strip">strip</option>
-                <option value="botol">botol</option>
-                <option value="tablet">tablet</option>
-                <option value="box">box</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="harga_satuan">Harga Satuan (Rp) *</label>
-              <input type="number" id="harga_satuan" min="1" placeholder="Contoh: 10000" required />
-            </div>
-            <div class="form-group">
-              <label for="stok">Stok Awal *</label>
-              <input type="number" id="stok" min="0" placeholder="Contoh: 20" required />
-            </div>
-            <button type="submit" class="btn btn-primary btn-full">Simpan Obat Baru</button>
-          </form>
-        </div>
-
-        <div class="card">
-          <h2>Master Data Obat</h2>
-          <p class="hint">Klik tombol <strong>Edit Harga &amp; Stok</strong> untuk memperbarui data obat.</p>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Kode</th>
-                  <th>Nama Obat</th>
-                  <th>Kategori</th>
-                  <th>Satuan</th>
-                  <th>Harga Satuan</th>
-                  <th>Stok</th>
-                  <th>Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="tbody-master-obat"></tbody>
-            </table>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: RIWAYAT TRANSAKSI -->
-    <section id="tab-riwayat" class="tab-section hidden">
-      <div class="card">
-        <h2>Riwayat Transaksi Pemesanan</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Kode Transaksi</th>
-                <th>Tanggal Pesan</th>
-                <th>Nama Pemesan</th>
-                <th>No. Telepon</th>
-                <th>Total Bayar</th>
-                <th>Status</th>
-                <th>Struk</th>
-              </tr>
-            </thead>
-            <tbody id="tbody-riwayat"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  </main>
+        </section>
+      </main>
+    </div>
+  </div>
 
   <!-- MODAL EDIT OBAT -->
   <div id="modal-edit-obat" class="modal hidden no-print">
@@ -242,9 +306,9 @@
   <div id="modal-struk" class="modal hidden">
     <div class="struk-paper" id="area-struk">
       <div class="struk-header">
-        <h2>APOTEK SEHAT SENTOSA</h2>
-        <p>Jl. Raya Candi No. 45, Sidoarjo - Jawa Timur</p>
-        <p>Telp: (031) 8921-445 | SIA: 503/AP/2026</p>
+        <h2>APOTEK CANDI MERDEKA</h2>
+        <p>Jl. Raya Candi Merdeka No. 17, Candi - Sidoarjo</p>
+        <p>Telp: (031) 8945-178 | SIA: 503/ACM/2026</p>
       </div>
       <hr class="dashed" />
       <div class="struk-info" id="struk-meta"></div>
@@ -263,7 +327,7 @@
       <hr class="dashed" />
       <div class="struk-total" id="struk-total-box"></div>
       <hr class="dashed" />
-      <p class="struk-footer">Terima kasih atas kepercayaan Anda. Semoga lekas sembuh!</p>
+      <p class="struk-footer">Terima kasih telah berbelanja di Apotek Candi Merdeka.<br />Semoga lekas sembuh!</p>
 
       <div class="modal-actions no-print" style="margin-top: 16px;">
         <button type="button" class="btn btn-secondary" onclick="tutupStruk()">Tutup</button>
